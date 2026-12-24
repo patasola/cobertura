@@ -27,3 +27,21 @@ targets:
         MARKETING_VERSION: "1.0"
         CURRENT_PROJECT_VERSION: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+  Pruebas:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [Pruebas]
+    dependencies:
+      - target: Cobertura
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.patasola.cobertura.pruebas
+        SWIFT_VERSION: "5.0"
+schemes:
+  Cobertura:
+    build:
+      targets:
+        Cobertura: all
+    test:
+      targets: [Pruebas]

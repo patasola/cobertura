@@ -29,3 +29,26 @@ jobs:
           name: Cobertura-ipa
           path: ios/Cobertura.ipa
           if-no-files-found: error
+  prueba:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - name: Probar en iPhone simulado
+        working-directory: ios
+        run: |
+          xcodegen generate
+          ID=$(xcrun simctl list devices available | grep -E "iPhone 1[67]" | head -1 | grep -oE "[0-9A-F-]{36}")
+          xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID"
+          xcrun simctl location "$ID" start --speed=15 --interval=1 4.6500,-74.1000 4.6600,-74.0950 4.6700,-74.0850
+          xcodebuild test -project Cobertura.xcodeproj -scheme Cobertura -destination "id=$ID" \
+            -derivedDataPath build -resultBundlePath r.xcresult CODE_SIGNING_ALLOWED=NO || F=1
+          xcrun xcresulttool export attachments --path r.xcresult --output-path fotos || true
+          cp "$(xcrun simctl get_app_container "$ID" com.patasola.cobertura data)"/Documents/*.csv fotos/ || true
+          exit ${F:-0}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: prueba
+          path: ios/fotos
