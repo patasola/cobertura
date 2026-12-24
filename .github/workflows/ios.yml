@@ -1,0 +1,31 @@
+name: App iPhone
+on:
+  push:
+    branches: [app-ios]
+permissions:
+  contents: read
+jobs:
+  ipa:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - name: Compilar sin firma
+        working-directory: ios
+        run: |
+          xcodegen generate
+          xcodebuild -project Cobertura.xcodeproj -scheme Cobertura -configuration Release \
+            -destination generic/platform=iOS -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+      - name: Empaquetar
+        working-directory: ios
+        run: |
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/Cobertura.app Payload/
+          zip -qry Cobertura.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Cobertura-ipa
+          path: ios/Cobertura.ipa
+          if-no-files-found: error
