@@ -10,11 +10,9 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - run: brew install xcodegen
       - name: Compilar sin firma
         working-directory: ios
         run: |
-          xcodegen generate
           xcodebuild -project Cobertura.xcodeproj -scheme Cobertura -configuration Release \
             -destination generic/platform=iOS -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
@@ -42,7 +40,7 @@ jobs:
           ID=$(xcrun simctl list devices available | grep -E "iPhone 1[67]" | head -1 | grep -oE "[0-9A-F-]{36}")
           xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID"
           xcrun simctl location "$ID" start --speed=15 --interval=1 4.6500,-74.1000 4.6600,-74.0950 4.6700,-74.0850
-          xcodebuild test -project Cobertura.xcodeproj -scheme Cobertura -destination "id=$ID" \
+          xcodebuild test -project CoberturaPruebas.xcodeproj -scheme Cobertura -destination "id=$ID" \
             -derivedDataPath build -resultBundlePath r.xcresult CODE_SIGNING_ALLOWED=NO || F=1
           xcrun xcresulttool export attachments --path r.xcresult --output-path fotos || true
           cp "$(xcrun simctl get_app_container "$ID" com.patasola.cobertura data)"/Documents/*.csv fotos/ || true

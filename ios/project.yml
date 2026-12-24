@@ -1,4 +1,4 @@
-name: Cobertura
+name: CoberturaPruebas
 options:
   bundleIdPrefix: com.patasola
   deploymentTarget:
@@ -9,7 +9,7 @@ targets:
     platform: iOS
     sources: [Cobertura]
     info:
-      path: Cobertura/Info.plist
+      path: Info.plist
       properties:
         CFBundleDisplayName: Cobertura
         CFBundleDevelopmentRegion: es

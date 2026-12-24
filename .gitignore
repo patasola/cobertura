@@ -1,4 +1,5 @@
-ios/Cobertura.xcodeproj
+ios/CoberturaPruebas.xcodeproj
 ios/build
 ios/Payload
 *.ipa
+xcuserdata
